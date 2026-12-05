@@ -1,8 +1,7 @@
 # Leg Swelling Monitoring Tool
 
 A web-based application that helps doctors monitor leg swelling: a patient list, leg photos, and an interactive 3D visualization program displaying leg models and volume.
-Developed by an undergraduate project in the ICT program, Mahidol University.
-In collaboration with other AI teams.
+Developed by a collaborative undergraduate project between **MUICT** and **SCG**.
 
 **Live Demonstration:** <demo> (Demonstration users: `doctor1` / `admin`, password `demo1234`; all data is synthetic)
 
@@ -14,9 +13,6 @@ CT can measure volume, but is only used when medically indicated. This project e
 3D Leg Modeling from Phone Photos
 
 ## Contents of this Repository:
-| Section | Who | State |
-
-|---|---|---|
 
 | `web/`: Login, Role-based patient list with search function, Examination form with photo verification (6-12 photos), 3D file viewer for .ply/.stl with mesh volume | I | Completed (simulation data) |
 
@@ -34,7 +30,7 @@ CT can measure volume, but is only used when medically indicated. This project e
 - **Physician:** Provide care only to assigned patients. Upload images, run 3D visualizations, review the last 10 visits, export PDF reports. Patients do not need to log in.
 - **Pipeline (7 steps, GPU):** Gate Frame Determination (ArUco + DINO Grounding + SAM), VGGT Inference, Point Cloud, Segmentation, Texture Reconstruction, Waterproofing, Volume Calibration against ArUco Reference Box.
 
-- AI Team Aiming for a volumetric error of approximately 3%. Preliminary results are from a small sample size and are not yet validated. This project does not measure accuracy.
+- AI senior Team Aiming for a volumetric error of approximately 3%. Preliminary results are from a small sample size and are not yet validated. This project does not measure accuracy.
 
 - Clinical field testing is planned, awaiting ethics committee approval.
 
