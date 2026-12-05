@@ -6,7 +6,7 @@ A web-based clinical system for monitoring leg swelling and measuring leg volume
 
 Currently, the hospital lacks accessible, standardized tools for direct leg volume measurement. Most physicians rely on visual observation or manual circumference measurements, which cannot reliably detect subtle volume changes. While CT scans can measure volume, they are only performed when medically indicated, outside of routine monitoring.
 
-This project aims to provide an accessible web-based tool (usable on both desktop and mobile devices) that generates a 3D leg model from 2D images to calculate real-world volume and circumference, targeting a measurement error rate of **3%** (reduced from 40%). Initial testing shows an average error rate of **3%–5%** (pending validation with larger sample sizes).
+This project aims to provide an accessible web-based tool which can be used by both desktop and mobile devices, It generates a 3D leg model from 2D images to calculate real-world volume and circumference, targeting a measurement error rate of **3%** (reduced from 40%). Initial testing shows an average error rate of **3%–5%** (pending validation with larger sample sizes).
 
 ## Target Users and Roles
 
