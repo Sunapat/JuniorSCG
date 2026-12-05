@@ -1,8 +1,6 @@
 # Leg Swelling Monitoring Tool
 
-A web-based clinical application that helps physicians monitor leg swelling during patient care. Features include multiple leg photos, interactive 3D leg visualization, cross-sectional volume measurement, long-term trend tracking, and A4 size PDF reports.
-
-Developed as a collaborative undergraduate student project between **MUICT** and **SCG** (a 3-person youth web development team led by an SCG advisor, in collaboration with a senior AI/CV team).
+A web-based application that helps doctors monitor leg swelling: a patient list, leg photos, and an interactive 3D visualization, cross-sectional volume measurement, long-term trend tracking, and A4 size PDF reports. program displaying leg models and volume. This project is developed by a collaborative undergraduate project between **MUICT** and **SCG**. 
 
 **Live Demonstration:** [Open the live web application](https://YOUR-VERCEL-LINK.vercel.app)
 
