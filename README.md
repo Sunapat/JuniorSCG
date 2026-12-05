@@ -34,19 +34,19 @@ This project aims to provide an accessible web-based tool which can be used by b
 
 The main 3D volumetric image computation process runs on the GPU through 7 sub-processes:
 
-| **Step 0** | Framing Gate | Image validation using ArUco (`DICT_5X5_250`), DINO and SAM ground point determination |
+| **Step 0** | Framing Gate | Image validation using ArUco (`DICT_5X5_250`), DINO and SAM ground point determination 
 
-| **Step 1** | VGGT Inference | 3D point mapping from 2D image using `VGGT-1B` (~50 seconds) |
+| **Step 1** | VGGT Inference | 3D point mapping from 2D image using `VGGT-1B` (~50 seconds) 
 
-| **Step 2** | Point Cloud Export | Export prediction to point cloud `.ply` with noise filtering |
+| **Step 2** | Point Cloud Export | Export prediction to point cloud `.ply` with noise filtering 
 
-| **Step 3** | Segmentation and Detection | Segment legs and reference boxes using `DBSCAN` and detect marker bars. |
+| **Step 3** | Segmentation and Detection | Segment legs and reference boxes using `DBSCAN` and detect marker bars. 
 
-| **Step 4** | Surface Creation | Create a 3D mesh from cloud points using Poisson/Alpha Shape |
+| **Step 4** | Surface Creation | Create a 3D mesh from cloud points using Poisson/Alpha Shape 
 
-| **Step 5** | Waterproofing Repair | Repair the mesh surface to a waterproof geometric shape using `PyMeshFix` |
+| **Step 5** | Waterproofing Repair | Repair the mesh surface to a waterproof geometric shape using `PyMeshFix` 
 
-| **Step 6** | Volume Calculation | Calculate the actual volume (`cm³` / `L`) calibrated against ArUco reference boxes |
+| **Step 6** | Volume Calculation | Calculate the actual volume (`cm³` / `L`) calibrated against ArUco reference boxes 
 
 
 ## Technologies Used
