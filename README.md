@@ -1,45 +1,64 @@
 # Leg Swelling Monitoring Tool
 
-A web-based application that helps doctors monitor leg swelling: a patient list, leg photos, and an interactive 3D visualization program displaying leg models and volume.
-Developed by a collaborative undergraduate project between **MUICT** and **SCG**.
+A web-based clinical application that helps physicians monitor leg swelling during patient care. Features include multiple leg photos, interactive 3D leg visualization, cross-sectional volume measurement, long-term trend tracking, and A4 size PDF reports.
 
-**Live Demonstration:** <demo> (Demonstration users: `doctor1` / `admin`, password `demo1234`; all data is synthetic)
+Developed as a collaborative undergraduate student project between **MUICT** and **SCG** (a 3-person youth web development team led by an SCG advisor, in collaboration with a senior AI/CV team).
 
-![3D Result](docs/3d-result.png)
+**Live Demonstration:** [Open the live web application](https://YOUR-VERCEL-LINK.vercel.app)
+
+*(Log in to the demo in one click or use `doctor1` / `admin` password `demo1234` — all data is 100% synthetic)*
+
+---
 
 ## Problem
-Hospitals often lack easily accessible tools for direct leg volume measurement. Doctors typically rely on visual observation or measuring circumference with a tape measure, which cannot reliably detect subtle changes.
-CT can measure volume, but is only used when medically indicated. This project explores web-based tools.
-3D Leg Modeling from Phone Photos
+Hospitals often lack practical and non-invasive tools for direct leg volume measurement. Physicians typically rely on visual observation or circumference measurements with a tape measure, which cannot reliably detect subtle volume changes. CT scans can accurately measure volume, but are only performed when medically indicated for other reasons. This project explores standard web-based tools that create and measure 3D leg volume from common mobile phone photographs.
 
-## Contents of this Repository:
+---
 
-| `web/`: Login, Role-based patient list with search function, Examination form with photo verification (6-12 photos), 3D file viewer for .ply/.stl with mesh volume | I | Completed (simulation data) |
+## Scope and Ownership
 
-| Client for AI processing services (upload, frame verification, run, download mesh + volume) | I | Completed writing Tested locally |
+| Components | Owner | Status |
 
-| System Analysis and Design Documentation, Figma Screenshots | I | Completed (Not in this repository) |
+| :--- | :--- | :--- |
 
-| `compute/`: 3D Visualization Pipeline and FastAPI Service | AI Team (`compute/CREDITS.md`) | Built by them |
+| **Frontline Clinical Web Application** (`src/pages/*`): Authentication, role-based patient list with trend labels, uploading bilateral leg examination images (6–12 images/side), visit history and SVG trend charts, admin console + audit logs, A4 size Thai PDF report with 3D images | I (Frontline Team Leader / 3D) | Completed (Demo mode with synthetic data) |
+| **Interactive WebGL 3D Viewer and Geometry Calculator** (`Viewer3D.tsx`, `geometry.ts`, `meshWorker.ts`): Parsing `.ply`/`.stl` files in Web Worker, camera presets, 1-2 real-time cropping planes with live cross-sectional circumference. And the preview of the cropped volume | I | is complete and unit tested (Vitest) |
 
-| Backend (JWT Authentication, RBAC, Database), Visit History, PDF Reports, Cut Plane Verification, Admin Console | None | Planned |
+**3 AI processing rounds** (`computeClient.ts`, `csv.ts`): Fully integrated with FastAPI GPU services (`POST /jobs`, step 0 frame check → `/run`, calibration, `--no-cut` → `/recut`, cropping confirmation), `AbortController`, retry after pause. And 3 rounds of simulation/demonstration | I | Completed (tested according to the Terms of Service) |
 
-## Planned System
-- **Administrator:** Manage centralized patient registry and physician assignment.
+**Automated Testing and CI** (`src/__tests__/*`, `.github/workflows/ci.yml`): Geometry/CSV/API testing with Vitest + GitHub Actions (`typecheck` → `test` → `build`) | I | Completed |
 
-- **Physician:** Provide care only to assigned patients. Upload images, run 3D visualizations, review the last 10 visits, export PDF reports. Patients do not need to log in.
-- **Pipeline (7 steps, GPU):** Gate Frame Determination (ArUco + DINO Grounding + SAM), VGGT Inference, Point Cloud, Segmentation, Texture Reconstruction, Waterproofing, Volume Calibration against ArUco Reference Box.
+**3D AI Processing Pipeline and FastAPI GPU Services** (`compute/` — separate repository): 7-stage GPU pipeline | Senior AI Team | Built by Senior AI Team |
 
-- AI senior Team Aiming for a volumetric error of approximately 3%. Preliminary results are from a small sample size and are not yet validated. This project does not measure accuracy.
+**Backend and Database for Production**: Server-side JWT/RBAC, persistent database, encrypted object repository | Teammates / Next Steps | In progress (API adapters are available in `src/services/api.ts`) |
 
-- Clinical field testing is planned, awaiting ethics committee approval.
+---
 
-## Technology
-Web: React, TypeScript, Vite, Three.js Processing (by AI team): Python, PyTorch, FastAPI
+## System Architecture and Pipelines
+* **Administrator:** Manages central patient registry Physician Assignment, Member Account, and Audit Records
 
-## Implementation
-`cd web && npm install && npm run dev` See `web/README.md` for more real-pipeline modes (optional)
+* **Physicians:** Access is restricted to assigned patients. Upload 6-12 images per leg. Check for image overlap at 0 distance. Adjust/confirm 3D cropping plane. Track the last 10 visits and export an A4 size PDF report for the patient. Patients do not need to log in.
+* **AI Processing Steps (7 steps, GPU — Senior Team):**
+1. **Step 0 — Frame Inspection:** Inspect the reference cube and frames (`ArUco DICT_5X5_250` + Grounding DINO + SAM)
+2. **Step 1 — VGGT Inference:** Generate a 3D point map using VGGT-1B (~50 seconds)
+3. **Step 2 — Point Cloud Export:** Filter out noise and export `.ply`
+4. **Step 3 — Segmentation and Detection:** Segment the legs and reference cube (DBSCAN) and detect marker strips.
+5. **Step 4 — Texture Regeneration:** Generate a new mesh (Poisson / Alpha Shape)
+6. **Step 5 — Waterproof Repair:** Seal the mesh texture with `PyMeshFix` and apply a verified cutting plane (`/recut`, (~7 seconds))
 
-## What I Learned / Next Steps
-- <1-2 actual sentences>
-- Next: Backend with server-side access control, cut-plane monitoring, exam history logging, PDF reporting.
+7. **Step 6 — **Volume Calibration:** Volume scaled ($cm^3$/L) relative to a 10 cm ArUco reference cube.
+* **Clinical Validation Status:** The AI ​​team is targeting a volumetric error of ~3% (preliminary results from a small sample size are around 3–5% and are not yet formally validated). Field testing with physicians at a hospital in Ubon Ratchathani province is planned, pending approval from the Integrity Board (IRB). No actual patient data is stored in this repository.
+
+---
+
+## Technologies Used
+* **Web and 3D (Repository):** React 18, TypeScript (strict), Vite 6, Three.js, Web Workers, React Router, Vitest, GitHub Actions
+* **AI Processing Services (integrated via REST):** Python, PyTorch, VGGT-1B, FastAPI
+
+---
+
+## Local Execution
+
+```bash
+npm install
+npm run dev
