@@ -1,61 +1,74 @@
-# Leg Swelling Monitoring Web Application
+# Web-Based Application for Monitoring Leg Swelling
 
-A web-based clinical system for tracking leg swelling and directly measuring leg volume from 2D photographs. Developed as a collaborative senior project between **MUICT** and **SCG**, with clinical field testing planned in Ubon Ratchathani Province.
+A web-based clinical system for monitoring leg swelling and measuring leg volume directly from 2D images has been developed as a collaborative undergraduate project between **MUICT** and **SCG**, with planned clinical field testing in Ubon Ratchathani Province.
 
-## Overview & Problem Statement
+## Overview and Challenges
 
-Hospitals currently lack standardized, accessible tools for direct leg volume measurement. Physicians primarily rely on visual observation or manual circumference measurement, which cannot reliably detect minor volume changes. While CT scans can measure volume, they are only performed when clinically indicated for other reasons rather than for routine monitoring.
+Currently, the hospital lacks accessible, standardized tools for direct leg volume measurement. Most physicians rely on visual observation or manual circumference measurements, which cannot reliably detect subtle volume changes. While CT scans can measure volume, they are only performed when medically indicated, outside of routine monitoring.
 
-This project aims to provide an accessible browser-based tool (supporting both desktop and mobile devices) that reconstructs 3D leg models from 2D photos to calculate real-world volume and circumference, targeting a measurement error rate of **3%** (reduced from 40%; preliminary testing shows an average error rate of **3%–5%** pending larger sample validation).
+This project aims to provide an accessible web-based tool (usable on both desktop and mobile devices) that generates a 3D leg model from 2D images to calculate real-world volume and circumference, targeting a measurement error rate of **3%** (reduced from 40%). Initial testing shows an average error rate of **3%–5%** (pending validation with larger sample sizes).
 
-## Target Users & Roles
+## Target Users and Roles
 
-- **Admin:** Manages the central patient database (register, search, view, edit, delete) and assigns or reassigns attending physicians.
-- **Doctor:** Accesses only assigned patients, manages general patient details, uploads leg photos (left, right, or both legs), runs 3D reconstruction, adjusts cutting planes, records diagnoses and blood test results, reviews up to 10 recent visits, and generates PDF reports.
-- **Patients:** Indirect beneficiaries who do not log in to the system; physicians download and provide the generated PDF summary reports to patients.
+- **Administrator:** Manages the central patient database. (Registration, searching, viewing, editing, deleting) and assigning or reassigning supervising physicians.
+
+- **Physicians:** Accessible only to assigned patients. Manage general patient details, upload leg photos (left, right, or both), run 3D imaging, adjust cutting planes, record diagnoses and blood test results, review up to the last 10 physician visits, and generate PDF reports.
+
+- **Patients:** Indirect beneficiaries who are not logged in. Physicians download and send generated PDF summary reports to patients.
 
 ## System Modules
 
-### 1. Authentication & Member System
-- Username/password login with role-based access control using **JWT Tokens** (Admin / Doctor).
-- Role-specific navigation and user profile viewing.
+### 1. Authentication and Membership System
+- Login with username/password 1. Role-based access control using **JWT tokens** (Administrator/Doctor)
+
+- Role-specific navigation and user profile viewing
 
 ### 2. Patient Management System
-- **Central Patient Database (Admin):** Full CRUD management and physician assignment.
-- **Clinical Dashboard (Doctor):** View assigned patients and visit history (last 10 sessions).
-- **Leg Measurement & 3D Simulation:** Upload standardized leg photos and optional plain-leg photos, validate via AI framing gate, generate 3D leg models, inspect circumference/volume, and confirm results from temporary storage to permanent history.
-- **PDF Report Generator:** Select patient and visit records to export clinical summary reports in PDF format.
+- **Central Patient Database** (Administrator): Full CRUD management and doctor assignment - Clinical Dashboard (Doctor): View assigned patient information and visit history (last 10 visits)
 
-## 3D Processing Pipeline (GPU Tier)
+- **Leg Measurement and 3D Simulation:** Upload standard and non-standard leg photos (if required), verify via AI Framing Gate, create a 3D leg model, check circumference/volume. And confirm results from temporary storage to permanent history.
 
-The core image-to-3D volume calculation pipeline executes on GPU via subprocess across 7 stages:
+- **PDF Report Generator:** Select patient and visit record to export clinical summary report in PDF format.
 
-| Stage | Name | Description |
+## 3D Processing Process (GPU Level)
+
+The main 3D volumetric image computation process runs on the GPU through 7 sub-processes:
+
+| Step | Name | Description |
+
 | :--- | :--- | :--- |
-| **Stage 0** | Framing Gate | Image validation using ArUco (`DICT_5X5_250`), Grounding DINO, and SAM |
-| **Stage 1** | VGGT Inference | 3D point map generation from 2D images via `VGGT-1B` (~50 seconds) |
-| **Stage 2** | Point Cloud Export | Export prediction to `.ply` point cloud with noise filtering |
-| **Stage 3** | Segment & Detect | Segment leg and reference box via `DBSCAN` and detect marker band |
-| **Stage 4** | Surface Reconstruction | Generate 3D mesh from point cloud using Poisson / Alpha Shape |
-| **Stage 5** | Watertight Repair | Repair mesh surface to watertight geometry using `PyMeshFix` |
-| **Stage 6** | Volume Calculation | Calculate real-world volume (`cm³` / `L`) calibrated against the ArUco reference box |
 
-## Tech Stack
+| **Step 0** | Framing Gate | Image validation using ArUco (`DICT_5X5_250`), DINO and SAM ground point determination |
 
-- **3D Processing & AI Pipeline:** Python (outputs `.ply` and `.stl` 3D models)
-- **Web 3D Visualization:** TypeScript, Three.js
+| **Step 1** | VGGT Inference | 3D point mapping from 2D image using `VGGT-1B` (~50 seconds) |
+| **Step 2** | Point Cloud Export | Export prediction to point cloud `.ply` with noise filtering |
+| **Step 3** | Segmentation and Detection | Segment legs and reference boxes using `DBSCAN` and detect marker bars. |
+| **Step 4** | Surface Creation | Create a 3D mesh from cloud points using Poisson/Alpha Shape |
+| **Step 5** | Waterproofing Repair | Repair the mesh surface to a waterproof geometric shape using `PyMeshFix` |
+
+| **Step 6** | Volume Calculation | Calculate the actual volume (`cm³` / `L`) calibrated against ArUco reference boxes |
+
+## Technologies Used
+
+- **3D Processing and AI Pipeline:** Python (exporting 3D models to `.ply` and `.stl` files)
+- **3D Web Rendering:** TypeScript, Three.js
 - **Authentication:** JWT (JSON Web Token)
-- **Reporting:** PDF export
+- **Reporting:** Exporting to PDF files
 
-## Current Status & Branching
+## Current State and Branching
 
-- **Web Application:** Currently in the interactive mock-up stage; back-end architecture and database integration (supporting image uploads and 3D model storage) are under development.
-- **Latest Stable Processing Branch:** `Champ P3` (includes bug fixes from earlier versions and automated detection improvements).
+- **Web Application:** Currently in the interactive simulation, backend architecture, and database integration phase. (Supports image uploading and 3D model storage) Under development
+
+- **Latest stable processing version:** `Champ P3` (including bug fixes from previous versions and improved automatic detection)
 
 ## Project Roadmap
 
-- **December 14:** Pre-test preparation meeting.
-- **December 17:** Normal subject data collection session.
-- **January:** Phase 1 site visit in Ubon Ratchathani to gather requirements from 10 physicians; target completion of 20–30 normal subjects by late January.
-- **March – April:** Phase 2 site visit for staff training and real patient data collection (pending IRB approval from the Royal Thai Army Medical Department).
-- **Phase 3:** Ongoing clinical usage monitoring and technical support.
+- **December 14:** Preliminary testing preparation meeting
+
+- **December 17:** Routine data collection from participants
+
+- **January:** Phase 1 fieldwork in Ubon Ratchathani to gather needs from 10 physicians, aiming to perform testing on 20-30 general patients by the end of January.
+
+- **March – April:** Phase 2 fieldwork for personnel training and collection of real patient data (awaiting approval from the Army Medical Department Ethics Committee)
+
+- **Phase 3:** Clinical deployment monitoring and ongoing technical support
